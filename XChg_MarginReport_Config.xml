@@ -1,0 +1,103 @@
+<XChg_MarginReport_Config>
+
+	<!-- Documentation: configuration file for XChg_MarginReport.exe - Load the SocGen reporting files (BKW_Balances, BKW_Position, BKW_MarginDetail) and write the liquidity risk key figures (IM, VM_MTD, VM_ROLLING) to the reporting database.
+	
+	SERVER
+	 - path:			path to file with server credentials		
+	SNOWFLAKE:
+	 - limit:			risk figure table
+	 - breakdown:		margin breakdown table
+	 - date_format:		date format
+	REPORT:
+	 - path:			path where the SocGen files are saved
+	 - currency:		currencies that are considered in the SocGen files
+	 - csv:				path where the detailed files for IM&VM are saved
+	POWERBI:
+	 - history:			number of years (including the current one) that are considered
+	 - dailyPath:		path where the SocGen_IM files are saved
+	 - dailyFile:		beginning of the SocGen_IM files
+	 - oploadPath:		path of the PowerBI upload files
+	EMAIL:	
+	 - addresses:		list of addresses to whom an error notificationemail is sent	 
+	LOG:
+	 - path:			path where the logfile is saved
+	 - file:			beginning of the logfile
+	INITIAL_MARGIN:
+	 - balance:			beginning of the balance file (cash balance on IM accounts)
+	 - margin:			beginning of the margin file (IM breakdown wrt contracts)
+	 - limit_categroy:	limit category on Risk DB
+	 - csv_im:			beginning of the detailed IM file
+	 - ACCOUNTS:
+		- full:			limit codes on Risk DB for corporate/mh_internal from the BMAST+BSPOT account (%cur% as placeholder)
+		- spot:			limit codes on Risk DB for corporate spot limits from the BSPOT account (%cur% as placeholder) 
+	VARIATION_MARGIN:
+	 - position:		beginning of the position file (VM&OTE breakdown wrt contracts)
+	 - limit_category:	limit category on Risk DB
+	 - mtd:				limit_code on Risk DB (%cur% as placeholder)
+	 - rolling:			limit_code on Risk DB (%cur% as placeholder)
+	TRIGGER_MARGIN:
+	 - limit_code:		add this suffix to the limit_code
+	 - limit_name:		add this suffix to the limit_name
+	 - fx:				GDM model URI for spot FX models
+	 - VAR:
+	    - source:		path where the daily VaR file is found
+		- portfolio:	portfolio ID & currency of the portfolio -->
+
+	<SERVER		path='\\srv04976\Applikationen_EH\Applikationen\Shared_Files\ServerCredentials.xml'/>
+
+	<SNOWFLAKE 	limit="datamart.rm_limits"
+				breakdown="datamart.rma_marginbreakdown" 
+				date_format="yyyy-mm-dd" />
+
+	<REPORT 	currency='EUR;USD;GBP' 
+				csv='\\srv04976\Applikationen_EH\Data\XChg_MarginDaily\' />
+				
+	<EMAIL		addresses='sRiskMarketsAnalytics@bkw.ch' />
+				
+	<LOG 		path = "\\srv04976\Applikationen_EH\Applikationen\XChg_MarginReport\Logs\"
+				file = "XChg_MarginReport_" />
+
+	<POWERBI>
+		<HISTORY value='5' />
+		<DAILYPATH value='\\srv04976\Applikationen_EH\Data\Xchg_MarginDaily\' />
+		<UPLOADPATH value='\\srv04976\Applikationen_EH\PowerBI\MarginBreakup.csv' /> <!-- Contains both initial & variation margin breakup -->
+		<MARGIN type='InitialMargin' futFile='SocGen_IM_' spotFile='SocGen_Spot_IM_'/>
+		<MARGIN type='VariationMargin' futFile='SocGen_VM_' spotFile='SocGen_Spot_VM_'/>
+	</POWERBI>	
+
+	<INITIAL_MARGIN>
+		<BALANCE value='BKW_Balances_' />
+		<MARGIN value='BKW_MarginBreakdown_' />
+		<ICE value='_Nmargin' />
+		<LIMIT_CATEGORY value='LIQ' />
+		<ACCOUNTS>
+			<FULL accounts="BMAST;BSPOT" corporate='IM_%cur%_CORPORATE' mh_internal='IM_%cur%_MH' />
+			<SPOT accounts="BSPOT" corporate='IM_%cur%_SPOT_CORPORATE' />
+		</ACCOUNTS>
+		<CSV_IM value='SocGen_IM_'/>
+		<CSV_IM_SPOT value='SocGen_Spot_IM_' />		
+	</INITIAL_MARGIN>
+
+	<VARIATION_MARGIN>
+		<POSITION value='BKW_Position_' />
+		<SPOT value='BKW_Spot_' />
+		<LIMIT_CATEGORY value='LIQ' />
+		<MTD value='VM_MTD_%cur%' />
+		<ROLLING value='VM_ROLLING_%cur%' />
+		<CSV_VM value='SocGen_VM_' />
+		<CSV_VM_SPOT value='SocGen_Spot_VM_' />
+	</VARIATION_MARGIN>
+	
+	<TRIGGER_MARGIN>
+		<LIMIT_CODE value='_TRIGGER' />
+		<LIMIT_NAME value=' (Trigger)' />
+		<FX value='model://ECB_FX/EU.FX.SPOT.ECB.CET.%cur%.EUR/MID/ALL' />		
+		<VAR>
+			<SOURCE file='Data\VaR_yyyymmdd.mat' />
+			<PORTFOLIO id='x10002' /> <!-- EUR -->
+			<PORTFOLIO id='x10003' /> <!-- USD -->
+			<PORTFOLIO id='x10004' /> <!-- GBP -->
+		</VAR>
+	</TRIGGER_MARGIN>
+
+</XChg_MarginReport_Config>
